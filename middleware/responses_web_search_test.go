@@ -289,6 +289,54 @@ func TestWebSearchResponsesWriterStreamingHidesInternalFunction(t *testing.T) {
 	}
 }
 
+func TestWebSearchResponsesWriterOutputLimit(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	call := api.ToolCall{ID: "call_1", Function: api.ToolCallFunction{Name: "web_search", Arguments: testArgs(map[string]any{"query": "weather"})}}
+	message := api.Message{ToolCalls: []api.ToolCall{call}}
+	partial := api.Message{Content: "Checking", ToolCalls: []api.ToolCall{call}}
+	for _, tt := range []struct {
+		name         string
+		stream       bool
+		chunks       []api.ChatResponse
+		wantSearches int
+	}{
+		{name: "initial", stream: true, chunks: []api.ChatResponse{{Message: partial}, {Done: true, DoneReason: "length"}}},
+		{name: "follow-up", chunks: []api.ChatResponse{{Message: message, Done: true}}, wantSearches: 1},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			recorder := httptest.NewRecorder()
+			ctx, _ := gin.CreateTestContext(recorder)
+			base := BaseWriter{ResponseWriter: ctx.Writer}
+			converter := openai.NewResponsesStreamConverter("resp_test", "msg_test", "m", openai.ResponsesRequest{})
+			searches := 0
+			writer := &WebSearchResponsesWriter{
+				BaseWriter: base,
+				inner:      &ResponsesWriter{BaseWriter: base, stream: tt.stream, converter: converter},
+				chat:       &api.ChatRequest{},
+				search: func(context.Context, string) (*api.WebSearchResponse, error) {
+					searches++
+					return &api.WebSearchResponse{}, nil
+				},
+				followUpChat: func(context.Context, []api.Message, api.Tools) (api.ChatResponse, error) {
+					return api.ChatResponse{Message: partial, Done: true, DoneReason: "length"}, nil
+				},
+			}
+			for _, chunk := range tt.chunks {
+				if err := json.NewEncoder(writer).Encode(chunk); err != nil {
+					t.Fatal(err)
+				}
+			}
+			body := recorder.Body.String()
+			if searches != tt.wantSearches {
+				t.Fatalf("searches = %d, want %d", searches, tt.wantSearches)
+			}
+			if strings.Contains(body, `"type":"function_call"`) || !strings.Contains(body, partial.Content) || !strings.Contains(body, `"reason":"max_output_tokens"`) {
+				t.Fatalf("unexpected response: %s", body)
+			}
+		})
+	}
+}
+
 func TestWebSearchResponsesWriterStreamingToolCallBeforeDoneChunk(t *testing.T) {
 	gin.SetMode(gin.TestMode)
 	recorder := httptest.NewRecorder()
