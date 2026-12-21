@@ -1,6 +1,7 @@
 package openai
 
 import (
+	"bytes"
 	"crypto/rand"
 	"encoding/json"
 	"errors"
@@ -568,7 +569,7 @@ type ResponsesReasoning struct {
 }
 
 type ResponsesTextFormat struct {
-	Type   string          `json:"type"`             // "text", "json_schema"
+	Type   string          `json:"type"`             // "text", "json_object", "json_schema"
 	Name   string          `json:"name,omitempty"`   // for json_schema
 	Schema json.RawMessage `json:"schema,omitempty"` // for json_schema
 	Strict *bool           `json:"strict,omitempty"` // for json_schema
@@ -593,6 +594,15 @@ type ResponsesTool struct {
 	// Responses API groups related tools by domain under a namespace tool
 	// whose nested tools array holds the real function definitions.
 	Tools []ResponsesTool `json:"tools,omitempty"`
+}
+
+// UnmarshalJSON preserves numbers in the parameter schema until convertTool
+// decodes it into api.ToolFunctionParameters.
+func (t *ResponsesTool) UnmarshalJSON(data []byte) error {
+	type plain ResponsesTool
+	dec := json.NewDecoder(bytes.NewReader(data))
+	dec.UseNumber()
+	return dec.Decode((*plain)(t))
 }
 
 type ResponsesRequest struct {
@@ -918,6 +928,8 @@ func FromResponsesRequest(r ResponsesRequest, thinking ...*model.Thinking) (*api
 	var format json.RawMessage
 	if r.Text != nil && r.Text.Format != nil {
 		switch r.Text.Format.Type {
+		case "json_object":
+			format = json.RawMessage(`"json"`)
 		case "json_schema":
 			if r.Text.Format.Schema != nil {
 				format = r.Text.Format.Schema
@@ -1537,7 +1549,7 @@ type ResponsesStreamEvent struct {
 
 // ResponsesStreamConverter converts api.ChatResponse objects to Responses API
 // streaming events. It maintains state across multiple calls to handle the
-// streaming event sequence correctly.
+// streaming event sequence correctly. Do not copy it after the first use.
 type ResponsesStreamConverter struct {
 	// Configuration (immutable after creation)
 	responseID string
@@ -1551,12 +1563,12 @@ type ResponsesStreamConverter struct {
 	outputIndex     int
 	contentIndex    int
 	contentStarted  bool
-	accumulatedText string
+	accumulatedText strings.Builder
 	sequenceNumber  int
 	terminated      bool
 
 	// Reasoning/thinking state
-	accumulatedThinking string
+	accumulatedThinking strings.Builder
 	reasoningItemID     string
 	reasoningStarted    bool
 
@@ -1758,7 +1770,7 @@ func (c *ResponsesStreamConverter) processThinking(thinking string) []ResponsesS
 	}
 
 	// Accumulate thinking
-	c.accumulatedThinking += thinking
+	c.accumulatedThinking.WriteString(thinking)
 
 	// Emit delta
 	events = append(events, c.newEvent("response.reasoning_summary_text.delta", map[string]any{
@@ -1782,7 +1794,7 @@ func (c *ResponsesStreamConverter) finishReasoning() []ResponsesStreamEvent {
 	}
 
 	itemID := c.reasoningItemID
-	thinking := c.accumulatedThinking
+	thinking := c.accumulatedThinking.String()
 	outputIndex := c.outputIndex
 	item := map[string]any{
 		"id":                itemID,
@@ -1791,7 +1803,7 @@ func (c *ResponsesStreamConverter) finishReasoning() []ResponsesStreamEvent {
 		"encrypted_content": thinking,
 	}
 	c.completedItems = append(c.completedItems, item)
-	c.accumulatedThinking = ""
+	c.accumulatedThinking.Reset()
 	c.reasoningItemID = ""
 	c.reasoningStarted = false
 	c.outputIndex++
@@ -2005,8 +2017,8 @@ func (c *ResponsesStreamConverter) finishMessageItem(status string) []ResponsesS
 	}
 
 	c.contentStarted = false
-	text := c.accumulatedText
-	c.accumulatedText = ""
+	text := c.accumulatedText.String()
+	c.accumulatedText.Reset()
 	c.contentIndex = 0
 
 	itemID := c.itemID
@@ -2096,7 +2108,7 @@ func (c *ResponsesStreamConverter) processTextContent(content string) []Response
 	}
 
 	// Accumulate text
-	c.accumulatedText += content
+	c.accumulatedText.WriteString(content)
 
 	// Emit content delta
 	events = append(events, c.newEvent("response.output_text.delta", map[string]any{
