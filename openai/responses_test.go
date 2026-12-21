@@ -3310,7 +3310,12 @@ func TestResponsesStreamConverter_FinishMessageItem(t *testing.T) {
 		}
 	}
 
-	item := finishEvents[len(finishEvents)-1].Data.(map[string]any)["item"].(map[string]any)
+	// buildFinalOutput should include the completed message item
+	output := converter.buildFinalOutput("completed")
+	if len(output) != 1 {
+		t.Fatalf("output count = %d, want 1", len(output))
+	}
+	item := output[0].(map[string]any)
 	if item["type"] != "message" {
 		t.Fatalf("output type = %v, want message", item["type"])
 	}
@@ -3581,6 +3586,28 @@ func TestResponsesStreamConverter_PinsCreatedAt(t *testing.T) {
 	}
 	if checked != 3 {
 		t.Fatalf("checked %d response events, want 3", checked)
+	}
+}
+
+func TestResponsesLengthAfterToolCall(t *testing.T) {
+	chat := api.ChatResponse{
+		Message: api.Message{
+			Content:   "Let me check.",
+			ToolCalls: []api.ToolCall{{ID: "call_1", Function: api.ToolCallFunction{Name: "get_weather"}}},
+		},
+		Done:       true,
+		DoneReason: "length",
+	}
+	resp := ToResponse("m", "resp_1", "msg_1", chat, ResponsesRequest{})
+	if resp.Status != "incomplete" || len(resp.Output) != 2 || resp.Output[0].Status != "completed" {
+		t.Fatalf("expected a completed message before the tool call in an incomplete response: %#v", resp)
+	}
+
+	events := NewResponsesStreamConverter("resp_1", "msg_1", "m", ResponsesRequest{}).Process(chat)
+	last := events[len(events)-1]
+	output := last.Data.(map[string]any)["response"].(map[string]any)["output"].([]any)
+	if last.Event != "response.incomplete" || len(output) != 2 || output[0].(map[string]any)["status"] != "completed" {
+		t.Fatalf("unexpected terminal event: %#v", last)
 	}
 }
 
