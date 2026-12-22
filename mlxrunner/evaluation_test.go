@@ -86,13 +86,11 @@ func TestWholeForwardRows(t *testing.T) {
 func TestEvaluationCanceledBeforeAdmission(t *testing.T) {
 	ctx, cancel := context.WithCancel(t.Context())
 	cancel()
-	// No receiver is available. The scheduler must not wait for a slot.
 	r := &Runner{}
 	if err := r.scheduleEvaluation(ctx, nil, nil, nil); !errors.Is(err, context.Canceled) {
 		t.Fatalf("before enqueue: %v", err)
 	}
 
-	// Cancellation can also arrive between enqueue and admission.
 	s := &batchScheduler{slots: make([]*batchSlot, 1)}
 	req := &evaluationRequest{ctx: ctx, done: make(chan error, 1)}
 	s.admitEvaluation(req, 0)

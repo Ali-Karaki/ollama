@@ -51,8 +51,6 @@ func TestOrderedWindowHistory(t *testing.T) {
 	}
 }
 
-// Each generation starts past every position the sequence can write,
-// so stale rows never match.
 const generationTags = 4096
 
 func runOrderedSequence(window, step int, seed uint64) error {
@@ -207,8 +205,6 @@ func runOrderedSequence(window, step int, seed uint64) error {
 	return nil
 }
 
-// A held rollback point still owns its rows when the live cache rewinds
-// past them and reuses their slots.
 func TestOrderedSnapshotSurvivesOverwrite(t *testing.T) {
 	mlxtest.Run(t, func(t *mlxtest.T) {
 		c := NewOrderedWindowKVCache(8)

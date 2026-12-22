@@ -49,7 +49,6 @@ func TestGatedDeltaMatchesGraph(t *testing.T) {
 }
 
 func testGatedDeltaMatchesGraph(t *mlxthreadtest.T) {
-	// Check decode, batched state capture and the last fused scan length.
 	Scoped(func() { checkGatedDeltaCase(t, servedGatedDelta, 1, 1, false) })
 	Scoped(func() { checkGatedDeltaCase(t, servedGatedDelta, 3, 2, true) })
 	Scoped(func() { checkGatedDeltaCase(t, servedGatedDelta, gatedDeltaMaxTokens, 1, false) })

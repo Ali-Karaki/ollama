@@ -26,7 +26,6 @@ func normalTestValues(rng *rand.Rand, scale float64, shape ...int) *mlx.Array {
 		size *= d
 	}
 	if size >= 1<<16 && mlx.GPUIsAvailable() {
-		// Box-Muller with a radius input in (0, 1] so log never sees zero.
 		return mlx.ScopedArrays(func() []*mlx.Array {
 			u := mlx.FromValue(float32(1)).Subtract(uniformTestValues(rng, size))
 			v := uniformTestValues(rng, size)
@@ -42,7 +41,6 @@ func normalTestValues(rng *rand.Rand, scale float64, shape ...int) *mlx.Array {
 	return mlx.FromValues(data, shape...)
 }
 
-// Use 24 bits so every value is representable in float32 and less than 1.
 func uniformTestValues(rng *rand.Rand, n int) *mlx.Array {
 	bits := hashedWords(rng.Uint32(), n).RightShift(uint32Scalar(8))
 	return mlx.MulScalar(bits.AsType(mlx.DTypeFloat32), 1.0/(1<<24))
@@ -311,7 +309,6 @@ func draftTestTensors(rng *rand.Rand, c draftConfig, vocab int) map[string]*mlx.
 	return t
 }
 
-// draftTestModel returns the shape of a small draft and a target for it.
 func draftTestModel(rng *rand.Rand, vocab int) (draftConfig, *targetModel) {
 	c := draftConfig{
 		Width: 256, NumLayers: 2, Heads: 4, KVHeads: 2, HeadDim: 64, FFWidth: 512,
@@ -420,7 +417,6 @@ func TestDraftBatchIndependentContexts(t *testing.T) {
 			const vocab = 256
 			c, target := draftTestModel(rng, vocab)
 			d := &draft{config: c, target: target, prefix: "draft."}
-			// The widths each backend loads.
 			bits, vocabularyBits := 0, 0
 			if mlx.MetalIsAvailable() {
 				bits, vocabularyBits = draftBits, draftVocabularyBits

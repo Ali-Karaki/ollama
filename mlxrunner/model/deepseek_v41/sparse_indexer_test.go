@@ -103,7 +103,6 @@ func TestCandidateBlocksPadPartialLastBlock(t *testing.T) {
 func TestSparseIndexerRowBlocksMatchOneBlock(t *testing.T) {
 	mlxtest.SkipHeavy(t)
 	mlxtest.Run(t, func(t *mlxtest.T) {
-		// Cross two key-block boundaries and end on a partial block.
 		const heads, width, length, count, start = 2, 16, 17, 73, 56
 		// Put the score in an unrotated channel, with a distinct rank for
 		// each key. Near-ties can reorder when MLX switches matmul kernels.
@@ -131,8 +130,6 @@ func TestSparseIndexerRowBlocksMatchOneBlock(t *testing.T) {
 		later := *source
 		later.CandidateSource = false
 		later.UsesCandidates = true
-		// Release the score tensors as each graph is evaluated. Both
-		// block sizes compare against the same full-length reference.
 		selectRows := func(rows int) (selected, candidates, filtered []int32) {
 			out := mlx.ScopedEval(func() []*mlx.Array {
 				sel, mask := source.selectKeysInRows(x, queryLow, keys, nil, start, 1, frequencies, rows)

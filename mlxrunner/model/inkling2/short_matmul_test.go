@@ -28,7 +28,6 @@ func TestShortProductTiles(t *testing.T) {
 }
 
 // Three rows leave the kernel's four-row tile partly filled.
-// TestShortProductsRowsMatchAlone checks the row counts.
 func TestShortMatmul(t *testing.T) {
 	withMLXThread(t, func(t *mlxtest.T) {
 		if !mlx.MetalIsAvailable() {

@@ -17,8 +17,6 @@ type capturedRecurrent struct{ cache.Recurrent }
 
 func TestGatedDeltaCollectiveReplayModelRollback(t *testing.T) {
 	mlxtest.SkipHeavy(t)
-	// Mixed rows restore the prior state, an interior step and the full
-	// forward in one batch. Exercise native and graph dispatch separately.
 	for _, tc := range []struct {
 		batch, length int
 		selection     string

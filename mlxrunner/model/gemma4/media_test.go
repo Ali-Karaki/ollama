@@ -288,8 +288,6 @@ func TestPrepareMediaExpansion(t *testing.T) {
 
 func TestPrepareMediaDynamicImages(t *testing.T) {
 	t.Parallel()
-	// Two adjacent image budgets exercise dynamic sizing. Check the
-	// largest budget below without generating millions of pixels.
 	var small, document bytes.Buffer
 	if err := png.Encode(&small, image.NewRGBA(image.Rect(0, 0, 320, 240))); err != nil {
 		t.Fatal(err)

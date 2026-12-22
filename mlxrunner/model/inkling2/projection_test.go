@@ -78,7 +78,6 @@ func TestShortVocabularyLogitsTileRequests(t *testing.T) {
 			requireIdentical(t, "joined requests", got, fused)
 			last := mlx.Slice(requests-1, requests)
 			requireIdentical(t, "last request alone", m.Unembed(hidden.Slice(last, mlx.Slice(), mlx.Slice())), got.Slice(last, mlx.Slice(), mlx.Slice()))
-			// The stock product of the first columns, enough to check the sums.
 			columns := mlx.Slice(0, 1000)
 			want := hidden.AsType(mlx.DTypeFloat32).Matmul(head.Slice(columns, mlx.Slice()).AsType(mlx.DTypeFloat32).Transpose(1, 0))
 			requireClose(t, "against the capped stock product", got.Slice(mlx.Slice(), mlx.Slice(), columns), softcap(want, logitCap), 1e-5)

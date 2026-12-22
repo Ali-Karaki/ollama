@@ -189,8 +189,6 @@ func TestLoopControllerRowsMatchAlone(t *testing.T) {
 			input := draftTestValues(rng, 0.05, rows, 1, width).AsType(mlx.DTypeFloat32)
 			message := draftTestValues(rng, 0.04, rows, 4, width).AsType(mlx.DTypeFloat32)
 			compressed := draftTestValues(rng, 0.2, count, rows, rank).AsType(mlx.DTypeFloat32)
-			// launch returns every output of the controller kernels. The scaled
-			// gate only follows the down kernel, which not every device runs.
 			launch := func(input, message, compressed *mlx.Array) map[string]*mlx.Array {
 				outputs := map[string]*mlx.Array{"gate": loopControllerGate(input, 1, message, 1, compressed, gates)}
 				if all := loopControllerDown(input, 1, message, 0, count, down, 1e-6); all != nil {

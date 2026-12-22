@@ -1804,8 +1804,6 @@ func BenchmarkUploadThroughput(b *testing.B) {
 
 // ==================== Resume Tests ====================
 
-// The resume cases need a real above-threshold blob. Share the read-only
-// bytes and digest, keeping the servers, partial files and downloads separate.
 var resumeBlob = sync.OnceValues(func() (Blob, []byte) {
 	var pattern [256]byte
 	for i := range pattern {

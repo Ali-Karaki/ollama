@@ -36,8 +36,6 @@ func patternArray(dtype mlx.DType, shape []int, bias, scale float32, stride, mod
 		size *= dim
 	}
 	m := mlx.FromValue(modulus)
-	// Build one period and repeat it in the requested dtype. This avoids
-	// materializing several full-sized int32 arrays for each large weight.
 	lattice := mlx.Arange(0, float64(min(size, modulus)), 1, mlx.DTypeInt32).
 		Multiply(mlx.FromValue(stride % modulus)).Remainder(m).
 		Subtract(mlx.FromValue(modulus / 2))
@@ -80,8 +78,6 @@ func requireRelative(label string, got, want *mlx.Array, rel float64) error {
 	return requireAbsolute(label, got, want, rel*scale)
 }
 
-// Count unequal elements on the device so callers can evaluate several
-// bitwise comparisons together. Only copy values to the host on failure.
 func mismatchCount(got, want *mlx.Array) *mlx.Array {
 	got32, want32 := got.AsType(mlx.DTypeFloat32), want.AsType(mlx.DTypeFloat32)
 	return got32.View(mlx.DTypeUint32).BitwiseXor(want32.View(mlx.DTypeUint32)).

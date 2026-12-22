@@ -272,7 +272,6 @@ func TestRelativeAttentionInputsMatchGraph(t *testing.T) {
 			queryScale := pattern(mlx.DTypeBFloat16, 0.002, 7, heads, width)
 			relativeScale := pattern(mlx.DTypeBFloat16, 0.003, 13, heads, rel)
 			projection := pattern(mlx.DTypeBFloat16, 0.001, 19, rel, distances)
-			// launch runs the kernel on tokens [from, to).
 			launch := func(from, to int, tau *mlx.Array) []*mlx.Array {
 				rows := func(x *mlx.Array) *mlx.Array { return x.Slice(mlx.Slice(), mlx.Slice(from, to), mlx.Slice()) }
 				out := make([]*mlx.Array, 5)
@@ -284,7 +283,6 @@ func TestRelativeAttentionInputsMatchGraph(t *testing.T) {
 				return out
 			}
 
-			// A verification block with a temperature for each token.
 			const block = shortTargetRows
 			tokenTau := mlx.AddScalar(mlx.MulScalar(mlx.Arange(0, block, 1, mlx.DTypeFloat32), 0.01), 1).Reshape(1, block)
 			tau := tokenTau.Reshape(1, block, 1, 1)

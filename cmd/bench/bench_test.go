@@ -134,7 +134,6 @@ func writeMockOpenAIChat(w http.ResponseWriter, events ...string) {
 	for _, event := range events {
 		fmt.Fprintf(w, "data: %s\n\n", event)
 	}
-	// Generation is timed from the first token to [DONE].
 	w.(http.Flusher).Flush()
 	waitForClock()
 	fmt.Fprintln(w, "data: [DONE]")
@@ -590,8 +589,6 @@ func TestBenchmarkModel_ServerError(t *testing.T) {
 	}
 }
 
-// Only chat stalls. Keep network I/O out of the virtual clock so the real
-// request deadline can expire without a wall-clock sleep.
 type stalledChatTransport struct{}
 
 func (stalledChatTransport) RoundTrip(r *http.Request) (*http.Response, error) {
@@ -2425,7 +2422,6 @@ func TestBenchmarkChatPrintsEachRequestAsItFinishes(t *testing.T) {
 		chatResponses: defaultChatResponses(),
 		onChat: func(api.ChatRequest) {
 			if chats.Add(1) == 2 {
-				// The first row must be visible before the second request finishes.
 				select {
 				case <-firstRow:
 				case <-time.After(5 * time.Second):
@@ -2447,8 +2443,6 @@ func TestBenchmarkChatPrintsEachRequestAsItFinishes(t *testing.T) {
 	}
 	defer r.Close()
 	os.Stdout, os.Stderr = w, w
-	// Windows pipes do not support read deadlines. Drain the pipe while the
-	// benchmark runs and put the timeout on the waiting handler instead.
 	done := make(chan string, 1)
 	go func() {
 		var output strings.Builder

@@ -25,8 +25,6 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
-          # Include this file so the small cache from this job never takes the
-          # key the full Linux job uses.
           cache-dependency-path: |
             go.sum
             mlx/include/mlx/c/*.h
@@ -40,7 +38,6 @@ jobs:
       - name: Test published tokenizers
         run: |
           set -euo pipefail
-          # The Linux race job checks parallel encoding with local fixtures.
           log="${RUNNER_TEMP}/tokenizer-test.log"
           time go test -count=1 -run '^TestTokenizerReference$' -v ./mlxrunner/tokenizer | tee "$log"
           if ! grep -q -- '--- PASS: TestTokenizerReference/' "$log" || grep -q -- '--- SKIP' "$log"; then

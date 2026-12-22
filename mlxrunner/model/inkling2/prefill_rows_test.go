@@ -132,7 +132,6 @@ func TestGlobalPrefillMatchesStockGraph(t *testing.T) {
 				if int(same) != direct.Size() {
 					t.Fatalf("%d heads, prefix %d, %d queries: %d of %d entries differ from the BF16-probability kernel", tc.heads, tc.prefix, tc.queries, direct.Size()-int(same), direct.Size())
 				}
-				// Release the dense bias and mask as the reference graph consumes them.
 				want := mlx.ScopedArrays(func() []*mlx.Array {
 					return []*mlx.Array{relativeWindowSDPA(b, q, table, sink, h.K().Dim(2), 0, scale, nn.WithKVHistory(h.AsType(mlx.DTypeFloat32)))}
 				})[0]

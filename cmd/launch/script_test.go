@@ -28,7 +28,6 @@ func linkScript(t *testing.T, path, content string) {
 	}
 }
 
-// Create the launcher before any tests change TMPDIR.
 func setupScriptLauncher() (cleanup func(), err error) {
 	dir, err := os.MkdirTemp("", "launch-scripts")
 	if err != nil {

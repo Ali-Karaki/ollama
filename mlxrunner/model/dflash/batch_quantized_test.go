@@ -171,8 +171,6 @@ func TestQuantizedBatchDeltaRejectsInvalidComparisons(t *testing.T) {
 
 func TestDraftQuantizedBatchContexts(t *testing.T) {
 	mlxtest.SkipHeavy(t)
-	// Compare an empty and a wrapped cache in the same forward, then
-	// swap the active row and finish with both rows idle.
 	const rows = 2
 	for _, plain := range []bool{true, false} {
 		mlxtest.RunSubtest(t, fmt.Sprintf("dequantized_f32=%v", plain), func(t *mlxtest.T) {

@@ -16,8 +16,6 @@ import (
 // topKIDs returns the k largest entries of values, highest first with ties
 // to the lower index: the order top-k sampling draws in.
 func topKIDs(values []float32, k int) []int {
-	// Scan in index order and insert after equal scores. Only the best k
-	// need sorting, even for a full vocabulary.
 	ids := make([]int, 0, k)
 	for i, v := range values {
 		if len(ids) == k && v <= values[ids[k-1]] {

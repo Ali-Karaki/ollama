@@ -35,8 +35,6 @@ func packedTestBank(random *rand.Rand, nvfp4 bool, experts, channels, width int,
 		perWord, group, keep = 4, 32, ^uint32(0x40404040)
 	}
 	seed := random.Uint32()
-	// Keep only the packed bank. The hash intermediates can each be as
-	// large as the entire weight tensor.
 	bank := mlx.ScopedArrays(func() []*mlx.Array {
 		words := hashedWords(seed, experts*channels*width/perWord).BitwiseAnd(uint32Scalar(keep))
 		blocks := hashedWords(seed+1, experts*channels*width/group).Remainder(uint32Scalar(span)).Add(uint32Scalar(base))
@@ -104,7 +102,6 @@ func TestShortGatherQMM(t *testing.T) {
 				// Inkling's gate/up product reads one vector per row, its down
 				// product one per route.
 				generation, _ := mlx.AppleGPU(mlx.KernelArchitecture())
-				// Decode, a full and a partial tile, and the route table.
 				rowsToTest := []int{1, 9}
 				if generation >= 17 {
 					rowsToTest = append(rowsToTest, 17)

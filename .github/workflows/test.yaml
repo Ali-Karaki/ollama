@@ -16,8 +16,7 @@ on:
       - '**/*'
       - '!docs/**'
       - '!README.md'
-  # PRs can only restore caches from main, so save them there when the Go
-  # dependencies or MLX change.
+  # PRs can only restore caches from main.
   push:
     branches: [main]
     paths:
@@ -32,7 +31,6 @@ permissions:
   contents: read
 
 jobs:
-  # Pushes to main only save caches, so skip the native builds.
   changes:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
@@ -424,11 +422,9 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version-file: 'go.mod'
-          # Go's build cache does not track C headers in subdirectories.
           cache-dependency-path: |
             go.sum
             mlx/include/mlx/c/*.h
-      # The UI is the same on every platform, so test and build it once.
       - uses: actions/setup-node@v4
         if: ${{ startsWith(matrix.os, 'ubuntu') }}
         with:
@@ -449,7 +445,6 @@ jobs:
             mlx/generated.h \
             mlx/generated.c \
             mlx/include/mlx/c
-      # The Go types behind these only build on macOS and Windows.
       - name: Verify UI generated types are current
         if: ${{ startsWith(matrix.os, 'macos') }}
         run: |
@@ -467,7 +462,6 @@ jobs:
       - name: Prepare MLX Darwin release payload
         if: ${{ startsWith(matrix.os, 'macos') }}
         run: .github/scripts/prepare_mlx_darwin.sh
-      # The app only needs a file to embed; Linux builds the real UI above.
       - name: Stub the UI
         if: ${{ !startsWith(matrix.os, 'ubuntu') }}
         shell: bash
@@ -475,7 +469,6 @@ jobs:
       - name: go test
         if: ${{ !cancelled() }}
         env:
-          # Only macOS has a GPU in CI. The MLX tests skip elsewhere.
           OLLAMA_TEST_REQUIRE_MLX: ${{ startsWith(matrix.os, 'macos') && '1' || '0' }}
         run: go test -count=1 ./...
 
@@ -493,7 +486,6 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version-file: 'go.mod'
-          # Include go.mod to keep race builds separate from the regular job.
           cache-dependency-path: |
             go.mod
             go.sum
@@ -508,7 +500,6 @@ jobs:
       - name: Prepare MLX Darwin release payload
         if: ${{ startsWith(matrix.os, 'macos') }}
         run: .github/scripts/prepare_mlx_darwin.sh
-      # The app only needs a file to embed.
       - name: Stub the UI
         run: mkdir -p app/ui/app/dist && touch app/ui/app/dist/index.html
       - name: go test -race

@@ -138,7 +138,6 @@ func TestInputsConvMatchesSeparate(t *testing.T) {
 	withMLXThread(t, func(t *mlxtest.T) {
 		requireMetal(t)
 		c := newInputsConvTest(1)
-		// convolve runs one stock convolution on the columns that start at from.
 		convolve := func(from int, state, weight *mlx.Array) (y, next *mlx.Array) {
 			taps := from + c.kvHeads*c.width
 			return shortConvolution(state, columns(c.all, from, taps), weight, columns(c.all, taps, from+c.kRows), c.kvHeads, c.scale)

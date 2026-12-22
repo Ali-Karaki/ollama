@@ -26,8 +26,6 @@ func TestAnthropicWebSearchThinking(t *testing.T) {
 	t.Setenv("OLLAMA_MODELS", t.TempDir())
 	t.Setenv("OLLAMA_CONTEXT_LENGTH", "4096")
 
-	// Share the read-only model files. Each request gets a fresh runner
-	// and web search endpoint.
 	const tmpl = `{{ if .Tools }}{{ .Tools }}{{ end }}
 {{ range .Messages }}{{ .Role }}: {{ .Content }}
 {{ range .ToolCalls }}{"name":"{{ .Function.Name }}","arguments":{{ .Function.Arguments }}}{{ end }}

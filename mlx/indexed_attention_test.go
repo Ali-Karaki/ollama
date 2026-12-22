@@ -47,8 +47,6 @@ func indexedBlockAttentionTolerance(dtype DType, peak float64, cuda bool) float6
 
 func TestIndexedBlockScaledDotProductAttentionMatchesGraph(t *testing.T) {
 	skipHeavy(t)
-	// Cover a single row with a full selection budget, and batched partial
-	// causal blocks at the MMA gate.
 	for _, tc := range []indexedBlockAttentionCase{
 		{"decode past budget", DTypeBFloat16, [2]int{16, 2}, 256, 2052, 4, 1, 1, false},
 		{"batched causal", DTypeBFloat16, [2]int{16, 2}, 256, 67, 4, indexedBlockAttentionMmaMinQueryLength, 2, true},
@@ -113,8 +111,6 @@ func runIndexedBlockAttentionParity(t *mlxthreadtest.T, tc indexedBlockAttention
 	}
 
 	got32 := got.AsType(DTypeFloat32)
-	// Drop handles to the gathered keys and values before evaluating the
-	// reference so MLX can free them as it goes.
 	want32 := ScopedArrays(func() []*Array {
 		want := indexedBlockScaledDotProductAttentionGraph(q, k, v, blocks, queryEnds, blockSize, scale)
 		return []*Array{want.AsType(DTypeFloat32)}

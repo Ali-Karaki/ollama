@@ -52,7 +52,6 @@ func TestNVFP4ExpertAppliesActivationAndWeightScales(t *testing.T) {
 			selected := mlx.FromValues([]uint32{1, 0, 0, 0, 0, 0, 0, 1}, 1, 8)
 			got := bank.project(input, selected).AsType(mlx.DTypeFloat32).Floats()
 			for i, v := range got {
-				// Input maximum times weight maximum over the denominator, summed.
 				want := float32(width * 2 * 2 / 4)
 				if route := i / outputs; route == 0 || route == 7 {
 					want = width * 2 * 3 / 4

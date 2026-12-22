@@ -17,7 +17,6 @@ func TestRouteSigmoidTopK(t *testing.T) {
 			logits := patternArray(mlx.DTypeFloat32, []int{3, 128}, 0, 0.05, 37, 101)
 			bias := patternArray(mlx.DTypeFloat32, []int{128}, 0, 0.001, 11, 29)
 			checkRouteSigmoidTopK(t, logits, bias, 8, 2.5)
-			// Seven logit levels tie many scores.
 			const experts, topK, scale = 128, 8, 2.5
 			zero := mlx.Zeros(mlx.DTypeFloat32, experts)
 			checkRouteSigmoidTopK(t, patternArray(mlx.DTypeFloat32, []int{5, experts}, 0, 0.5, 3, 7), zero, topK, scale)

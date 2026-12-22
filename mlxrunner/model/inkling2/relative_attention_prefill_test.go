@@ -22,7 +22,6 @@ func TestRelativeAttentionPrefill(t *testing.T) {
 					return x.Slice(mlx.Slice(), mlx.Slice(), mlx.Slice(3, queries+3), mlx.Slice())
 				}
 				q, table, sink = crop(q), crop(table), crop(sink)
-				// Retain just the dense bias for both reference runs.
 				bias := mlx.ScopedArrays(func() []*mlx.Array {
 					pos := mlx.Arange(float64(keys-queries), float64(keys), 1, mlx.DTypeInt32).Reshape(1, 1, queries, 1)
 					distance := pos.Subtract(mlx.Arange(0, float64(keys), 1, mlx.DTypeInt32))

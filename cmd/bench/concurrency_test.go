@@ -252,8 +252,6 @@ func TestRunChatRequestsBoundedClosedLoop(t *testing.T) {
 				seen[request] = true
 				pending = append(pending, request)
 			}
-			// Advance virtual time with all slots occupied. The entire
-			// handshake can fit inside one real clock tick on Windows.
 			time.Sleep(time.Millisecond)
 			// Hold all but one initial callback while that slot processes the
 			// rest of the queue: fixed waves cannot satisfy this handshake.

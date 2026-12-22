@@ -126,7 +126,6 @@ func TestMoEKernelsEdgeScaleCodes(t *testing.T) {
 				}
 			}
 		}
-		// Hold weights and inputs fixed across codes to isolate scale decoding.
 		const rows = 2
 		clean := randomExpertBank(random, testKernelExperts, 2*testWidth, testHidden)
 		cleanDown := randomExpertBank(random, testKernelExperts, testHidden, testWidth)

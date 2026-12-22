@@ -622,7 +622,6 @@ exec "$OLLAMA_TEST_CODEX_COMMAND_EXE" -test.run='^TestCodexAppBlockedCommandHelp
 	}()
 	t.Cleanup(func() { <-cue })
 	if mode == "timeout" {
-		// Expire the deadline once the command starts instead of waiting it out.
 		old := codexAppExitParent
 		codexAppExitParent = func() context.Context { return codexAppCueDeadline(cue) }
 		t.Cleanup(func() { codexAppExitParent = old })

@@ -11,7 +11,6 @@ import (
 func TestConnectionMixMatchesGraph(t *testing.T) {
 	withMLXThread(t, func(t *mlxthreadtest.T) {
 		const normEps, mixEps = 1e-6, 1e-6
-		// The graph needs no kernels of its own.
 		DisableCompile()
 		defer EnableCompile()
 		shapes := [][4]int{{2, 3, 4, 20}}

@@ -92,7 +92,6 @@ func TestGatherWeightedSum(t *testing.T) {
 
 func TestGatherWeightedSumPreservesFP32Scores(t *testing.T) {
 	withMLXThread(t, func(t *mlxthreadtest.T) {
-		// Only the first two of the experts have values.
 		const experts, width = 22, 64
 		data, weights := make([]float32, experts*width), make([]float32, experts)
 		for i := range width {

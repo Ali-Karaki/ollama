@@ -31,8 +31,6 @@ func leverUniform(seed uint64, dims ...int) *mlx.Array {
 	return mlx.FromValues(values, dims...)
 }
 
-// Submit the five bitwise comparisons together so each launch waits for
-// the GPU once. Keep the output name and element index on failure.
 func checkPrologueOutputs(t *mlxtest.T, label string, got, want []*mlx.Array) {
 	t.Helper()
 	names := [...]string{"q", "k", "v", "table", "sink"}
