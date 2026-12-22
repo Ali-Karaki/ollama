@@ -16,18 +16,23 @@ on:
       - '**/*'
       - '!docs/**'
       - '!README.md'
-  # PRs can only restore Go build caches from main, so save them there when
-  # dependencies change.
+  # PRs can only restore caches from main, so save them there when the Go
+  # dependencies or MLX change.
   push:
     branches: [main]
     paths:
       - go.mod
       - go.sum
+      - MLX_VERSION
+      - MLX_C_VERSION
       - 'mlx/include/mlx/c/*.h'
       - .github/workflows/test.yaml
 
+permissions:
+  contents: read
+
 jobs:
-  # Pushes to main only save Go build caches, so skip the native builds.
+  # Pushes to main only save caches, so skip the native builds.
   changes:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
@@ -474,7 +479,7 @@ jobs:
           OLLAMA_TEST_REQUIRE_MLX: ${{ startsWith(matrix.os, 'macos') && '1' || '0' }}
         run: go test -count=1 ./...
 
-      - uses: golangci/golangci-lint-action@v9
+      - uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9.3.0
 
   race:
     strategy:
